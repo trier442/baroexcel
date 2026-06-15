@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="사진과 PDF 속 표를 브라우저에서 인식해 엑셀과 CSV로 변환하는 무료 도구입니다." />
+  <meta name="theme-color" content="#0f766e" />
+  <meta property="og:title" content="바로엑셀 | 사진·PDF 표를 엑셀로" />
+  <meta property="og:description" content="다시 입력하지 마세요. 사진과 PDF 속 표를 엑셀로 변환합니다." />
+  <meta property="og:type" content="website" />
+  <title>바로엑셀 | 사진·PDF 표를 엑셀로</title>
+
+  <!-- 광고 승인 후 아래 위치에 Google AdSense 공통 스크립트를 삽입하세요. -->
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="preconnect" href="https://cdn.sheetjs.com" crossorigin />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#converter">변환기로 바로 가기</a>
+
+  <header class="site-header">
+    <div class="wrap nav-wrap">
+      <a class="brand" href="./" aria-label="바로엑셀 홈">
+        <span class="brand-mark" aria-hidden="true">B</span>
+        <span>바로엑셀</span>
+      </a>
+      <nav class="top-nav" aria-label="주요 메뉴">
+        <a href="#how">사용 방법</a>
+        <a href="#examples">활용 예시</a>
+        <a href="privacy.html">개인정보 안내</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">이미지·PDF 표 변환</p>
+          <h1>다시 입력하지 마세요.<br><strong>표를 바로 엑셀로.</strong></h1>
+          <p class="hero-description">
+            사진, 캡처 화면, PDF 속 표를 인식해 편집 가능한 표로 만들고
+            XLSX 또는 CSV 파일로 내려받을 수 있습니다.
+          </p>
+          <ul class="hero-points" aria-label="주요 장점">
+            <li>설치 없이 브라우저에서 실행</li>
+            <li>한국어·영어 문서 인식</li>
+            <li>결과 확인 후 직접 수정</li>
+          </ul>
+        </div>
+
+        <div class="hero-card" aria-hidden="true">
+          <div class="mini-window">
+            <div class="mini-toolbar"><span></span><span></span><span></span></div>
+            <div class="mini-document">
+              <div class="mini-title"></div>
+              <div class="mini-table">
+                <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+              </div>
+            </div>
+          </div>
+          <div class="arrow-badge">→</div>
+          <div class="mini-sheet">
+            <div class="sheet-top"></div>
+            <div class="sheet-grid"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="converter-section" id="converter">
+      <div class="wrap narrow-wrap">
+        <div class="section-heading centered">
+          <span class="step-pill">무료 체험</span>
+          <h2>파일을 올리고 바로 변환해 보세요</h2>
+          <p>JPG, PNG, WEBP, PDF 파일을 지원합니다. PDF는 최대 5쪽까지 처리합니다.</p>
+        </div>
+
+        <div class="converter-card">
+          <div
+            id="dropZone"
+            class="drop-zone"
+            role="button"
+            tabindex="0"
+            aria-describedby="uploadHelp"
+          >
+            <input id="fileInput" type="file" accept="image/png,image/jpeg,image/webp,application/pdf" multiple hidden />
+            <div class="upload-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" role="img"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg>
+            </div>
+            <strong>파일을 끌어 놓거나 눌러서 선택하세요</strong>
+            <span id="uploadHelp">파일당 15MB 이하 · 최대 5개</span>
+          </div>
+
+          <div class="sample-row">
+            <button id="loadSampleBtn" class="text-button" type="button">샘플 표로 먼저 체험하기</button>
+            <span>실제 파일 없이 기능을 확인할 수 있습니다.</span>
+          </div>
+
+          <div id="fileList" class="file-list" aria-live="polite"></div>
+
+          <div class="action-row">
+            <button id="convertBtn" class="primary-button" type="button" disabled>
+              <span>표 인식 시작</span>
+            </button>
+            <button id="clearBtn" class="secondary-button" type="button" disabled>초기화</button>
+          </div>
+
+          <div id="statusPanel" class="status-panel" hidden aria-live="polite">
+            <div class="status-head">
+              <strong id="statusText">준비 중입니다</strong>
+              <span id="statusPercent">0%</span>
+            </div>
+            <div class="progress-track" aria-hidden="true"><div id="progressBar" class="progress-bar"></div></div>
+            <p id="statusDetail">한국어 인식 모델은 첫 실행 때 내려받기 때문에 조금 더 걸릴 수 있습니다.</p>
+          </div>
+        </div>
+
+        <section id="resultSection" class="result-section" hidden>
+          <div class="result-header">
+            <div>
+              <span class="step-pill">변환 결과</span>
+              <h2>표를 확인하고 필요한 부분을 수정하세요</h2>
+              <p>셀을 직접 눌러 내용을 고칠 수 있습니다.</p>
+            </div>
+            <div class="result-actions">
+              <button id="addRowBtn" class="secondary-button small" type="button">행 추가</button>
+              <button id="addColumnBtn" class="secondary-button small" type="button">열 추가</button>
+            </div>
+          </div>
+
+          <div class="table-shell" tabindex="0" aria-label="인식된 표 미리보기">
+            <table id="previewTable"></table>
+          </div>
+
+          <div class="download-row">
+            <button id="downloadXlsxBtn" class="primary-button" type="button">엑셀 파일 내려받기</button>
+            <button id="downloadCsvBtn" class="secondary-button" type="button">CSV 내려받기</button>
+          </div>
+          <p class="accuracy-note">복잡한 병합 셀, 흐린 사진, 손글씨는 인식 결과를 직접 수정해 주세요.</p>
+        </section>
+      </div>
+    </section>
+
+    <section class="trust-strip">
+      <div class="wrap trust-grid">
+        <div>
+          <strong>브라우저 안에서 처리</strong>
+          <span>현재 MVP는 파일을 별도 서버에 저장하지 않습니다.</span>
+        </div>
+        <div>
+          <strong>결과 직접 수정</strong>
+          <span>인식 결과를 확인한 뒤 필요한 셀만 고칠 수 있습니다.</span>
+        </div>
+        <div>
+          <strong>XLSX·CSV 지원</strong>
+          <span>업무 환경에 맞는 형식으로 바로 내려받을 수 있습니다.</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="info-section" id="how">
+      <div class="wrap">
+        <div class="section-heading centered">
+          <p class="eyebrow">사용 방법</p>
+          <h2>세 단계면 충분합니다</h2>
+        </div>
+        <div class="steps-grid">
+          <article>
+            <span>1</span>
+            <h3>파일을 올립니다</h3>
+            <p>사진, 캡처 화면 또는 PDF 문서를 선택합니다.</p>
+          </article>
+          <article>
+            <span>2</span>
+            <h3>표를 확인합니다</h3>
+            <p>자동 인식된 행과 열을 화면에서 직접 수정합니다.</p>
+          </article>
+          <article>
+            <span>3</span>
+            <h3>엑셀로 저장합니다</h3>
+            <p>XLSX 또는 CSV 파일을 바로 내려받습니다.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="examples-section" id="examples">
+      <div class="wrap">
+        <div class="section-heading">
+          <p class="eyebrow">활용 예시</p>
+          <h2>표가 있는 곳이라면 어디서든</h2>
+          <p>처음에는 일반 표 변환에 집중하고, 사용량이 확인된 문서 유형부터 전용 기능을 확장합니다.</p>
+        </div>
+        <div class="examples-grid">
+          <article><strong>거래명세서</strong><span>품목·수량·금액을 엑셀로</span></article>
+          <article><strong>가격표</strong><span>사진 속 상품 정보를 목록으로</span></article>
+          <article><strong>명단</strong><span>종이 명단을 편집 가능한 표로</span></article>
+          <article><strong>정산 자료</strong><span>PDF 표를 월별 정리 파일로</span></article>
+          <article><strong>영수증 묶음</strong><span>날짜·가맹점·금액을 표로</span></article>
+          <article><strong>공공문서</strong><span>문서 속 표를 재입력 없이 활용</span></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="faq-section">
+      <div class="wrap narrow-wrap">
+        <div class="section-heading centered">
+          <p class="eyebrow">자주 묻는 질문</p>
+          <h2>이용 전에 확인해 주세요</h2>
+        </div>
+        <details>
+          <summary>파일이 서버에 저장되나요?</summary>
+          <p>이 MVP는 OCR과 엑셀 생성 작업을 사용자의 브라우저에서 처리합니다. 별도 서버 업로드 기능은 포함하지 않았습니다.</p>
+        </details>
+        <details>
+          <summary>표가 정확하게 나뉘지 않을 수도 있나요?</summary>
+          <p>그럴 수 있습니다. 표의 선이 없거나 셀 간격이 불규칙한 문서, 흐린 사진, 손글씨는 정확도가 낮아질 수 있습니다. 결과 표는 직접 수정할 수 있습니다.</p>
+        </details>
+        <details>
+          <summary>PDF는 몇 쪽까지 가능한가요?</summary>
+          <p>현재 브라우저 성능을 고려해 PDF 한 파일당 앞쪽 5쪽까지 처리하도록 제한했습니다.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-wrap">
+      <div>
+        <strong>바로엑셀</strong>
+        <p>사진과 PDF 속 표를 다시 입력하지 않는 가장 간단한 방법</p>
+      </div>
+      <div class="footer-links">
+        <a href="privacy.html">개인정보 처리 안내</a>
+        <a href="mailto:contact@example.com">문의</a>
+      </div>
+    </div>
+    <div class="wrap copyright">© 2026 바로엑셀. All rights reserved.</div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
